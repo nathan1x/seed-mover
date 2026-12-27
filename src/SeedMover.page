@@ -1,0 +1,55 @@
+Menu="Scheduler:2b"
+Title="Seed Mover"
+Tag="leaf"
+Markdown="false"
+---
+<?php
+require_once '/usr/local/emhttp/plugins/seed.mover/engine.php';
+$c = sm_cfg();
+$text = fn($k, $label, $help, $type = 'text') => print("<dl><dt>$label:</dt><dd><input type='$type' autocomplete='" . ($type === 'password' ? 'new-password' : 'off') . "' spellcheck='false' name='$k' value='" . htmlspecialchars($c[$k], ENT_QUOTES) . "'> <span class='sm-help'>$help</span></dd></dl>");
+$pick = function ($k, $label, $opts, $help) use ($c) {
+    echo "<dl><dt>$label:</dt><dd><select name='$k'>";
+    foreach ($opts as $v => $t) echo "<option value='$v'" . ($c[$k] === (string)$v ? ' selected' : '') . ">$t</option>";
+    echo "</select> <span class='sm-help'>$help</span></dd></dl>";
+};
+?>
+<style>.sm-help{opacity:.7} #sm-out{white-space:pre;overflow:auto;max-height:50vh;font-family:monospace}</style>
+<p>Seed Mover keeps torrents that still have to seed out of Mover Tuning's reach. Mover Tuning still does every move, on its own schedule. When something goes wrong, the files stay where they are. Version <?=SM_CODE?>.</p>
+<form id="sm-form">
+<div class="title"><span class="left">When a torrent may move</span></div>
+<?php
+$text('SHARES', 'Shares to watch', 'Separated by commas: the download share, and the media share if your files are hardlinked into it');
+$text('RATIO', 'Ratio reached', 'For example 1.00; 0 ignores the ratio');
+$text('SEED_DAYS', 'Or days seeded', 'Time spent seeding, as the client counts it; 0 ignores it');
+$pick('RULE', 'Needs', ['any' => 'Either one', 'all' => 'Both'], '');
+$text('OTHER_DAYS', 'Days to keep other files', 'Files in these shares that belong to no torrent, such as usenet downloads, counted from when they last changed on this drive; 0 lets them move at once');
+$pick('PAUSE', 'Stop finished torrents while they move', ['yes' => 'Yes', 'no' => 'No'], 'Mover Tuning leaves files that are in use. Below its moving threshold nothing moves, so nothing is stopped');
+$pick('AFTER_MOVE', 'Once a torrent has moved', ['stop' => 'Keep it stopped', 'start' => 'Start it again'], 'For torrents that Seed Mover stopped. One with files still on the pool always starts again');
+$text('EXTRA_LIST', 'Your own ignore list', 'Optional: full path of a list you already used in Mover Tuning');
+$text('PATH_MAP', 'Path mapping', 'The container path = the path on Unraid, such as /data=/mnt/user/data');
+?>
+<div class="title"><span class="left">Torrent clients (leave the address empty for one you do not use)</span></div>
+<?php
+$text('QB_URL', 'qBittorrent address', 'Such as http://192.168.1.10:8080');
+$text('QB_KEY', 'qBittorrent API key', 'qBittorrent 5.2 or newer: starts with qbt_. Otherwise leave this empty and use the name and password');
+$text('QB_USER', 'qBittorrent user name', '');
+$text('QB_PASS', 'qBittorrent password', 'Passwords are saved as plain text on the flash drive', 'password');
+$text('TR_URL', 'Transmission address', 'Such as http://192.168.1.10:9091');
+$text('TR_USER', 'Transmission user name', '');
+$text('TR_PASS', 'Transmission password', '', 'password');
+$text('DE_URL', 'Deluge web address', 'Such as http://192.168.1.10:8112');
+$text('DE_PASS', 'Deluge web password', '', 'password');
+?>
+<dl><dt>&nbsp;</dt><dd><input type="submit" value="Save"> <input type="button" id="sm-preview" value="Preview"> <span id="sm-msg"></span></dd></dl>
+</form>
+<div id="sm-out"></div>
+<script>
+$('#sm-form').on('submit', function (e) {
+  e.preventDefault();
+  $.post('/plugins/seed.mover/save.php', $(this).serialize()).done(function (d) { $('#sm-msg').text(d); }).fail(function (x) { $('#sm-msg').text('Not saved: ' + x.responseText); });
+});
+$('#sm-preview').on('click', function () {
+  $('#sm-out').text('Asking the torrent clients...');
+  $.post('/plugins/seed.mover/preview.php').done(function (d) { $('#sm-out').text(d); }).fail(function (x) { $('#sm-out').text('Failed: HTTP ' + x.status); });
+});
+</script>
