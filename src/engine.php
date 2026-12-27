@@ -353,12 +353,12 @@ function sm_before(array $c): int {
 
 function sm_preview(array $c): int {
     echo 'Seed Mover ' . SM_CODE . "\n";
-    // a file saved as "seed.mover2 (1).plg" is a second plugin to Unraid: the first stays registered beside it
+    // a file saved as "seed.mover (1).plg" is a second plugin to Unraid: the first stays registered beside it
     $plgs = [];
     foreach (glob((getenv('SM_PLGS') ?: '/boot/config/plugins') . '/seed[.-]mover*.plg') ?: [] as $f)
         $plgs[] = basename($f) . ' (' . (preg_match('/<PLUGIN [^>]*version="([^"]+)"/', (string)file_get_contents($f), $m) ? $m[1] : 'unreadable') . ')';
-    if ($plgs && $plgs !== ['seed.mover2.plg (' . SM_CODE . ')'])
-        echo 'SET UP: Unraid has ' . implode(' and ', $plgs) . ' installed, and the code that runs is ' . SM_CODE . '. Remove every one of them, then install one file named exactly seed.mover2.plg. Your settings stay.' . "\n";
+    if ($plgs && $plgs !== ['seed.mover.plg (' . SM_CODE . ')'])
+        echo 'SET UP: Unraid has ' . implode(' and ', $plgs) . ' installed, and the code that runs is ' . SM_CODE . '. Remove every one of them, then install one file named exactly seed.mover.plg. Your settings stay.' . "\n";
     foreach (sm_setup($c) as $s) echo "SET UP: $s\n";
     if ($c['EXTRA_LIST'] === '') echo "Your own ignore list: none set, so only torrents and recent files are held.\n";
     else try {

@@ -97,7 +97,7 @@ Whichever client you use, read [Preview](#reading-preview) before you let the fi
 In Unraid, open **Plugins**, then **Install Plugin**, enter this address and install:
 
 ```
-https://raw.githubusercontent.com/nathan1x/seed-mover/main/seed.mover2.plg
+https://raw.githubusercontent.com/nathan1x/seed-mover/main/seed.mover.plg
 ```
 
 Installing changes nothing about your moves yet. Seed Mover takes part once Mover Tuning is told to use it.
@@ -246,7 +246,7 @@ This may be just what you want, as a file hardlinked or copied into your library
 
 ### Preview shows two installed plugins, or an old version
 
-Unraid tells plugins apart by file name. If you install from a downloaded file that your browser renamed, such as `seed.mover2 (1).plg`, Unraid registers a second plugin. Remove every Seed Mover entry on the Plugins page, then install once from the address above. Your settings stay.
+Unraid tells plugins apart by file name. If you install from a downloaded file that your browser renamed, such as `seed.mover (1).plg`, Unraid registers a second plugin. Remove every Seed Mover entry on the Plugins page, then install once from the address above. Your settings stay.
 
 ## Updating and removing
 
@@ -264,12 +264,12 @@ When you remove Seed Mover, its settings and `hold.txt` stay on the flash drive,
 | `src/before.sh`, `src/after.sh` | What Mover Tuning calls |
 | `src/default.cfg` | The default settings |
 | `build.sh` | Packs `src/` into the plugin file |
-| `seed.mover2.plg` | The built plugin, which holds every file itself |
+| `seed.mover.plg` | The built plugin, which holds every file itself |
 
 Build with a version of your choice, or leave it out to use today's date:
 
 ```bash
-./build.sh 2026.12.27n
+./build.sh 2026.12.27p
 ```
 
 There are three sets of tests:

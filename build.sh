@@ -1,16 +1,16 @@
 #!/bin/bash
-# usage: build.sh VERSION [FILE]. Writes seed.mover2.plg, or FILE, which holds every file itself. It has had other names: Unraid goes by the file name,
+# usage: build.sh VERSION [FILE]. Writes seed.mover.plg, or FILE, which holds every file itself. It has had other names: Unraid goes by the file name,
 # so installing it takes older entries away. The plugin's folders keep the name seed.mover, which Mover Tuning's settings point to
 cd "$(dirname "$0")" || exit 1
-V=${1:-$(date +%Y.%m.%d)}; OUT=${2:-seed.mover2.plg}; D=/usr/local/emhttp/plugins/seed.mover
+V=${1:-$(date +%Y.%m.%d)}; OUT=${2:-seed.mover.plg}; D=/usr/local/emhttp/plugins/seed.mover
 {
 cat <<X
 <?xml version='1.0' standalone='yes'?>
-<PLUGIN name="seed.mover" author="nathan1x" version="$V" launch="Settings/Scheduler" icon="leaf" pluginURL="https://raw.githubusercontent.com/nathan1x/seed-mover/main/seed.mover2.plg" min="6.12.0">
+<PLUGIN name="seed.mover" author="nathan1x" version="$V" launch="Settings/Scheduler" icon="leaf" pluginURL="https://raw.githubusercontent.com/nathan1x/seed-mover/main/seed.mover.plg" min="6.12.0">
 <CHANGES>
 ###$V
-- Updates now come from GitHub.
-- The plugin's file is now seed.mover2.plg. Installing it takes the place of older versions under any name, and Unraid can find updates by itself.
+- The plugin's file is now seed.mover.plg, and updates come from GitHub.
+- Installing it takes the place of older versions under any name.
 - Below Mover Tuning's moving threshold, torrents are no longer stopped for a run that moves nothing.
 - New setting: a torrent stays stopped once all its files have moved, or starts again. Staying stopped is the default.
 - Preview names every Seed Mover file Unraid has installed.
@@ -45,7 +45,7 @@ for f in /boot/config/plugins/seed[.-]mover*.plg; do
     mkdir -p /boot/config/plugins-removed
     mv -f "\$f" /boot/config/plugins-removed/ || continue
     # Unraid's installer takes this one's link away itself
-    [ "\${f##*/}" = seed.mover2.plg ] || rm -f "/var/log/plugins/\${f##*/}"
+    [ "\${f##*/}" = seed.mover.plg ] || rm -f "/var/log/plugins/\${f##*/}"
     echo "Replaced \${f##*/} (\$v)."
 done
 echo "Seed Mover is installed. Set it up in Settings, Scheduler, Seed Mover."

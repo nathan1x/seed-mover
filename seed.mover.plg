@@ -1,9 +1,9 @@
 <?xml version='1.0' standalone='yes'?>
-<PLUGIN name="seed.mover" author="nathan1x" version="2026.12.27n" launch="Settings/Scheduler" icon="leaf" pluginURL="https://raw.githubusercontent.com/nathan1x/seed-mover/main/seed.mover2.plg" min="6.12.0">
+<PLUGIN name="seed.mover" author="nathan1x" version="2026.12.27p" launch="Settings/Scheduler" icon="leaf" pluginURL="https://raw.githubusercontent.com/nathan1x/seed-mover/main/seed.mover.plg" min="6.12.0">
 <CHANGES>
-###2026.12.27n
-- Updates now come from GitHub.
-- The plugin's file is now seed.mover2.plg. Installing it takes the place of older versions under any name, and Unraid can find updates by itself.
+###2026.12.27p
+- The plugin's file is now seed.mover.plg, and updates come from GitHub.
+- Installing it takes the place of older versions under any name.
 - Below Mover Tuning's moving threshold, torrents are no longer stopped for a run that moves nothing.
 - New setting: a torrent stays stopped once all its files have moved, or starts again. Staying stopped is the default.
 - Preview names every Seed Mover file Unraid has installed.
@@ -300,7 +300,7 @@ class Deluge {
 // The list holds everything whenever no run is on, and whenever anything goes wrong: a problem delays a move, never causes one.
 
 const SM = 'seed.mover';
-const SM_CODE = '2026.12.27n'; // build.sh fills it in
+const SM_CODE = '2026.12.27p'; // build.sh fills it in
 define('SM_CONF', getenv('SM_CONF') ?: '/boot/config/plugins/' . SM);
 define('SM_RUN', getenv('SM_RUN') ?: '/boot/config/plugins/' . SM);
 define('SM_MNT', getenv('SM_MNT') ?: '/mnt');
@@ -646,12 +646,12 @@ function sm_before(array $c): int {
 
 function sm_preview(array $c): int {
     echo 'Seed Mover ' . SM_CODE . "\n";
-    // a file saved as "seed.mover2 (1).plg" is a second plugin to Unraid: the first stays registered beside it
+    // a file saved as "seed.mover (1).plg" is a second plugin to Unraid: the first stays registered beside it
     $plgs = [];
     foreach (glob((getenv('SM_PLGS') ?: '/boot/config/plugins') . '/seed[.-]mover*.plg') ?: [] as $f)
         $plgs[] = basename($f) . ' (' . (preg_match('/<PLUGIN [^>]*version="([^"]+)"/', (string)file_get_contents($f), $m) ? $m[1] : 'unreadable') . ')';
-    if ($plgs && $plgs !== ['seed.mover2.plg (' . SM_CODE . ')'])
-        echo 'SET UP: Unraid has ' . implode(' and ', $plgs) . ' installed, and the code that runs is ' . SM_CODE . '. Remove every one of them, then install one file named exactly seed.mover2.plg. Your settings stay.' . "\n";
+    if ($plgs && $plgs !== ['seed.mover.plg (' . SM_CODE . ')'])
+        echo 'SET UP: Unraid has ' . implode(' and ', $plgs) . ' installed, and the code that runs is ' . SM_CODE . '. Remove every one of them, then install one file named exactly seed.mover.plg. Your settings stay.' . "\n";
     foreach (sm_setup($c) as $s) echo "SET UP: $s\n";
     if ($c['EXTRA_LIST'] === '') echo "Your own ignore list: none set, so only torrents and recent files are held.\n";
     else try {
@@ -793,11 +793,11 @@ SM_QUIET=1 /usr/bin/php /usr/local/emhttp/plugins/seed.mover/engine.php idle
 # would delete the code just installed. The file being installed has this version, so it is never taken for an older one.
 for f in /boot/config/plugins/seed[.-]mover*.plg; do
     v=$(sed -n 's/^<PLUGIN.* version="\([^"]*\)".*/\1/p' "$f" 2>/dev/null)
-    [[ -n $v && $v < "2026.12.27n" ]] || continue
+    [[ -n $v && $v < "2026.12.27p" ]] || continue
     mkdir -p /boot/config/plugins-removed
     mv -f "$f" /boot/config/plugins-removed/ || continue
     # Unraid's installer takes this one's link away itself
-    [ "${f##*/}" = seed.mover2.plg ] || rm -f "/var/log/plugins/${f##*/}"
+    [ "${f##*/}" = seed.mover.plg ] || rm -f "/var/log/plugins/${f##*/}"
     echo "Replaced ${f##*/} ($v)."
 done
 echo "Seed Mover is installed. Set it up in Settings, Scheduler, Seed Mover."
