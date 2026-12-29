@@ -48,6 +48,8 @@ Usenet downloads, unpacked copies and other files in the watched shares have no 
 
 The days count from the later of a file's modified time and changed time. An unpacked file often carries a modified time from years ago, while its changed time shows when it really arrived on the pool.
 
+Symbolic links follow the same rule. Mover Tuning moves them, as links, since its version 2026.12.29. If you want links to stay on the pool, turn on its **Ignore symbolic links** filter.
+
 ### Your own ignore list
 
 If you already keep an ignore list for Mover Tuning, enter its path under **Your own ignore list**. Seed Mover adds your lines to every list it writes, and what they cover stays on the pool even when a torrent is finished. A useful entry is the folder where your usenet client keeps unfinished downloads.
@@ -77,8 +79,8 @@ Seed Mover is young, so here is exactly where it stands:
 
 | Client | Testing so far |
 | --- | --- |
-| qBittorrent 4.6.3 | Tested live, with real transfers, Mover Tuning's real script and files that really moved |
-| qBittorrent 5.3.1 | Login and Preview confirmed on a real server. Stopping and starting torrents only against a simulated server |
+| qBittorrent 4.6.3 | Tested end to end with Mover Tuning 2026.12.26 and 2026.12.29: real transfers, Mover Tuning's real script and files that really moved |
+| qBittorrent 5.3.1 | A first real run on an Unraid server, with Mover Tuning 2026.12.26, was reported successful |
 | Transmission | Only against a simulated server |
 | Deluge | Only against a simulated server |
 | rTorrent | Not supported |

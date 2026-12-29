@@ -31,6 +31,8 @@ ln "$C/data/tor/Done [1080p] It's/ep 1.mkv" $C/media/tv/done.mkv; ln "$C/data/to
 echo n >$C/data/new.txt; echo o >$C/data/old.txt
 O="$C/media/Kill ’Em All (1983)/Hell's Kitchen (US)"; mkdir -p "$O"; echo o >"$O/old [WEBDL-1080p][h264].mkv"
 mkdir -p $C/data/incomplete/{tv,movies/job}; echo i >$C/data/incomplete/movies/part; echo /mnt/user/data/incomplete/ >/boot/own.txt # what usenet has in hand
+# symbolic links, which Mover Tuning moves since 2026.12.29: one of no torrent to a file that stays, one in the held folder
+L="$C/data/links"; mkdir -p $L; ln -s "../tor/Young {2}.mkv" "$L/old [link] It's"; ln -s /nowhere $C/data/incomplete/movies/link
 chmod -R a+rwX $C /mnt/user0
 transmission-create -o $W/done.torrent "$D/tor/Done [1080p] It's" >/dev/null; transmission-create -o $W/young.torrent "$D/tor/Young {2}.mkv" >/dev/null
 ln -s /mnt/user/data /data 2>/dev/null; trap 'rm -f /data' EXIT # what a container calls it
@@ -76,7 +78,7 @@ MC=/boot/config/plugins/ca.mover.tuning/ca.mover.tuning.cfg; sed -i 's|^movingTh
 ( while [ ! -e $W/low_done ]; do s=$(state 2>/dev/null); [[ $s != *Done=*[Pp]aused* && $s != *Done=stopped* ]] || touch $W/low_stopped; sleep 0.1; done ) &
 (cd /tmp; MOVER_RUN_METHOD=cron $AM start >$W/run0.log 2>&1); touch $W/low_done
 ok "below the threshold: nothing moved, the torrent never stopped" "[ -f \"$C/data/tor/Done [1080p] It's/ep 1.mkv\" ] && [ -z \"\$(find /mnt/user0 -type f)\" ] && [ ! -e $W/low_stopped ] && grep -q 'no torrent is stopped' $W/run0.log && grep -q 'below moving threshold' $W/run0.log"
-sed -i 's|^movingThreshold=.*|movingThreshold="0"|' $MC; date >$C/data/new.txt; touch "$O"/A* "$O"/back*; touch -d 2014-01-27 "$O"/A* "$O"/back*
+sed -i 's|^movingThreshold=.*|movingThreshold="0"|' $MC; ln -s ../new.txt "$L/new [link] & x"; ln -s /nowhere $L/new-dangling; date >$C/data/new.txt; touch "$O"/A* "$O"/back*; touch -d 2014-01-27 "$O"/A* "$O"/back*
 # a watcher sees the torrent stopped while files move
 ( for _ in {1..400}; do s=$(state 2>/dev/null); [[ $s != *Done=*[Pp]aused* && $s != *Done=stopped* ]] || { touch $W/was_stopped; break; }; sleep 0.1; done ) &
 cd /tmp; MOVER_RUN_METHOD=cron $AM start >$W/run.log 2>&1; echo "age_mover exit $?"
@@ -87,6 +89,10 @@ ok "unfinished torrent and its hardlink stayed" "[ \"$C/data/tor/Young {2}.mkv\"
 ok "new loose file stayed, old one moved" "[ -f $C/data/new.txt ] && [ -f /mnt/user0/data/old.txt ]"
 ok "fresh files with a 2014 date and awkward names stayed, their old neighbour moved" "[ \$(ls \"$O\" | wc -l) = 2 ] && [ \"\$(ls \"/mnt/user0/${O#$C/}\")\" = 'old [WEBDL-1080p][h264].mkv' ]"
 ok "own list: the incomplete folder stays, its empty folders too" "[ -d $C/data/incomplete/tv ] && [ -d $C/data/incomplete/movies/job ] && [ -f $C/data/incomplete/movies/part ] && [ ! -e /mnt/user0/data/incomplete ]"
+ok "symbolic links: new ones and those in the held folder stayed" "[ -L \"$L/new [link] & x\" ] && [ -L $L/new-dangling ] && [ -L $C/data/incomplete/movies/link ]"
+if grep -q ignoreSymlinks /usr/local/emhttp/plugins/ca.mover.tuning/default.cfg; then
+    ok "an old link moved as a link, and still leads to the file that stayed" "[ -L \"/mnt/user0/data/links/old [link] It's\" ] && [ ! -L \"$L/old [link] It's\" ] && [ \"$D/links/old [link] It's\" -ef \"$D/tor/Young {2}.mkv\" ]"
+fi
 ok "torrent was stopped during the run" "[ -e $W/was_stopped ]"
 ok "list back to hold everything" "[ \"\$(xargs </boot/config/plugins/seed.mover/hold.txt)\" = '/mnt/user/data/incomplete/ /mnt/user/data /mnt/user/media' ]"
 echo "after the run: $(state)"
@@ -96,8 +102,8 @@ sleep 2; recheck; echo "after a full recheck: $(state)"
 ok "both torrents complete and running after a recheck" "[[ \"\$(state)\" =~ ^Done=[a-zA-Z0-9]*UP:1\ Youn=[a-zA-Z0-9]*UP:1\$ && \"\$(state)\" != *aused* ]]"
 # client gone: nothing may move
 pkill -x qbittorrent-nox; pkill -x transmission-da; pkill -f deluged; sleep 1
-touch -d '20 days ago' $C/data/new.txt
+touch -d '20 days ago' $C/data/new.txt; touch -h -d '20 days ago' $L/new*
 MOVER_RUN_METHOD=cron $AM start >$W/run2.log 2>&1
-ok "client down: nothing moved, one notice" "[ -f $C/data/new.txt ] && [ -f $C/media/tv/young.mkv ] && [ \$(grep -c 'Nothing moves this run' $W/notices) = 1 ]"
+ok "client down: nothing moved, one notice" "[ -f $C/data/new.txt ] && [ -L $L/new-dangling ] && [ -f $C/media/tv/young.mkv ] && [ \$(grep -c 'Nothing moves this run' $W/notices) = 1 ]"
 [ $F = 0 ] && echo "ALL OK" || { echo "$F failed"; tail -50 $W/run.log; cat $W/notices; }
 exit $F
